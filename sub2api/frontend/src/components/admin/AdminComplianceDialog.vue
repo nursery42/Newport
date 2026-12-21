@@ -3,11 +3,8 @@
     :show="visible"
     :title="t('adminCompliance.title')"
     width="wide"
-    :close-on-escape="false"
-    :close-on-click-outside="false"
-    :show-close-button="false"
     :z-index="80"
-    @close="noop"
+    @close="dismiss"
   >
     <div class="space-y-5">
       <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
@@ -78,9 +75,9 @@
           type="button"
           class="btn btn-secondary"
           :disabled="complianceStore.submitting"
-          @click="logout"
+          @click="dismiss"
         >
-          {{ t('adminCompliance.logout') }}
+          {{ t('adminCompliance.later') }}
         </button>
         <button
           type="button"
@@ -154,8 +151,8 @@ watch(visible, (isVisible) => {
   }
 })
 
-function noop(): void {
-  // 强制确认弹窗不允许通过关闭按钮绕过。
+function dismiss(): void {
+  if (!complianceStore.submitting) complianceStore.dialogOpen = false
 }
 
 async function submit(): Promise<void> {
@@ -175,11 +172,6 @@ async function submit(): Promise<void> {
     const message = (error as { message?: string })?.message || t('adminCompliance.acceptFailed')
     appStore.showError(message)
   }
-}
-
-async function logout(): Promise<void> {
-  await authStore.logout()
-  window.location.href = '/login'
 }
 </script>
 

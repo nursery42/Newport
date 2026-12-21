@@ -16,6 +16,16 @@
 
       <!-- Main Content -->
       <main class="p-4 md:p-6 lg:p-8">
+        <aside
+          v-if="isAdmin && compliance.required && $route.path.startsWith('/admin/')"
+          role="status"
+          class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <span>{{ $t('adminCompliance.blockingNotice') }}</span>
+          <button type="button" class="font-semibold underline underline-offset-4" @click="compliance.dialogOpen = true">
+            {{ $t('adminCompliance.review') }}
+          </button>
+        </aside>
         <slot />
       </main>
     </div>
@@ -25,7 +35,7 @@
 <script setup lang="ts">
 import '@/styles/onboarding.css'
 import { computed, onMounted } from 'vue'
-import { useAppStore } from '@/stores'
+import { useAppStore, useAdminComplianceStore } from '@/stores'
 import { useAuthStore } from '@/stores/auth'
 import { useOnboardingTour } from '@/composables/useOnboardingTour'
 import { useOnboardingStore } from '@/stores/onboarding'
@@ -34,12 +44,13 @@ import AppHeader from './AppHeader.vue'
 
 const appStore = useAppStore()
 const authStore = useAuthStore()
+const compliance = useAdminComplianceStore()
 const sidebarCollapsed = computed(() => appStore.sidebarCollapsed)
 const isAdmin = computed(() => authStore.user?.role === 'admin')
 
 const { replayTour } = useOnboardingTour({
   storageKey: isAdmin.value ? 'admin_guide' : 'user_guide',
-  autoStart: true
+  autoStart: false
 })
 
 const onboardingStore = useOnboardingStore()

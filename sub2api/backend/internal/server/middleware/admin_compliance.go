@@ -22,6 +22,13 @@ func AdminComplianceGuard(settingService *service.SettingService) gin.HandlerFun
 			return
 		}
 
+		// Orbital: let authenticated admins inspect the initial dashboard and groups.
+		// Do not treat every GET as a preview (exports and upstream actions use GET too).
+		if isAdminPreview(c.Request.Method, c.FullPath()) {
+			c.Next()
+			return
+		}
+
 		acknowledged, err := settingService.IsAdminComplianceAcknowledged(c.Request.Context(), subject.UserID)
 		if err != nil {
 			AbortWithError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Internal server error")
@@ -50,4 +57,20 @@ func AdminComplianceGuard(settingService *service.SettingService) gin.HandlerFun
 func isAdminComplianceBypassPath(path string) bool {
 	path = strings.TrimSpace(path)
 	return path == "/api/v1/admin/compliance" || strings.HasPrefix(path, "/api/v1/admin/compliance/")
+}
+
+func isAdminPreview(method, route string) bool {
+	if method != http.MethodGet {
+		return false
+	}
+	switch strings.TrimPrefix(route, "/api/v1/admin/") {
+	case "dashboard/snapshot-v2", "dashboard/stats", "dashboard/realtime",
+		"dashboard/trend", "dashboard/models", "dashboard/groups",
+		"dashboard/api-keys-trend", "dashboard/users-trend", "dashboard/users-ranking",
+		"dashboard/user-breakdown", "groups", "groups/all", "groups/usage-summary",
+		"groups/capacity-summary", "groups/live-capability", "system/version",
+		"system/check-updates":
+		return true
+	}
+	return false
 }

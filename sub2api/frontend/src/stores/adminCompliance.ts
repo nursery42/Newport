@@ -11,11 +11,11 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
   const loading = ref(false)
   const submitting = ref(false)
   const initialized = ref(false)
-  const forceVisible = ref(false)
+  const dialogOpen = ref(false)
   let stateVersion = 0
 
   const required = computed(() => status.value?.required === true)
-  const shouldShow = computed(() => required.value || forceVisible.value)
+  const shouldShow = computed(() => required.value && dialogOpen.value)
   const currentLocale = computed(() => getLocale())
   const expectedPhrase = computed(() => {
     if (currentLocale.value === 'zh') {
@@ -32,7 +32,7 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
       if (version !== stateVersion) return nextStatus
       status.value = nextStatus
       initialized.value = true
-      forceVisible.value = nextStatus.required
+      if (!nextStatus.required) dialogOpen.value = false
       return nextStatus
     } finally {
       if (version === stateVersion) loading.value = false
@@ -49,7 +49,7 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
       })
       if (version !== stateVersion) return nextStatus
       status.value = nextStatus
-      forceVisible.value = nextStatus.required
+      if (!nextStatus.required) dialogOpen.value = false
       return nextStatus
     } finally {
       if (version === stateVersion) submitting.value = false
@@ -69,7 +69,6 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
       acknowledgement: status.value?.acknowledgement
     }
     initialized.value = true
-    forceVisible.value = true
   }
 
   function reset(): void {
@@ -78,7 +77,7 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
     loading.value = false
     submitting.value = false
     initialized.value = false
-    forceVisible.value = false
+    dialogOpen.value = false
   }
 
   return {
@@ -86,6 +85,7 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
     loading,
     submitting,
     initialized,
+    dialogOpen,
     required,
     shouldShow,
     expectedPhrase,

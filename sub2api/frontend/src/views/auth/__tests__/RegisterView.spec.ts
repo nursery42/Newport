@@ -109,6 +109,27 @@ describe('RegisterView', () => {
     registerMock.mockResolvedValue({})
   })
 
+  it('keeps registration closed when disabled by the operator', async () => {
+    getPublicSettingsMock.mockResolvedValueOnce({ ...publicSettings, registration_enabled: false })
+    const wrapper = mountRegister()
+    await flushPromises()
+    expect(wrapper.text()).toContain('auth.registrationDisabled')
+    expect(wrapper.find('form').exists()).toBe(false)
+  })
+
+  it('offers a retry without submitting when loading registration settings fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    getPublicSettingsMock.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = mountRegister()
+    await flushPromises()
+    log.mockRestore()
+    expect(wrapper.find('form').exists()).toBe(false)
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('form').exists()).toBe(true)
+    expect(registerMock).not.toHaveBeenCalled()
+  })
+
   it('does not flash the promo-code field before disabled settings finish loading', async () => {
     let resolveSettings!: (settings: typeof publicSettings) => void
     getPublicSettingsMock.mockReturnValueOnce(
