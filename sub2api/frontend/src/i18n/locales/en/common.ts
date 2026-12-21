@@ -118,9 +118,7 @@ export default {
 
   adminCompliance: {
     title: 'Deployment and Operation Compliance Acknowledgment',
-    blockingNotice: 'You can preview the dashboard and groups. Review the deployment terms before making changes or using other admin features.',
-    review: 'Review terms',
-    later: 'Not now',
+    blockingNotice: 'Deployment and operation compliance acknowledgment is required before continuing to use the console.',
     riskNotice: 'This acknowledgment provides clear, conspicuous, and reproducible notice of compliance obligations and operation risks for self-hosted instances.',
     version: 'Document Version',
     openDocument: 'Open the GitHub document',
@@ -236,8 +234,6 @@ export default {
     rememberMe: 'Remember me',
     dontHaveAccount: "Don't have an account?",
     alreadyHaveAccount: 'Already have an account?',
-    registrationLoadFailed: 'Could not load registration settings. Check your connection and try again.',
-    reloadRegistration: 'Try again',
     registrationDisabled: 'Registration is currently disabled. Please contact the administrator.',
     emailLabel: 'Email',
     emailPlaceholder: 'Enter your email',

@@ -185,10 +185,3 @@ func TestUpdateServiceRollbackToVersionAcceptsVPrefix(t *testing.T) {
 	require.NotErrorIs(t, err, ErrRollbackVersionNotAllowed)
 	require.Contains(t, err.Error(), "no compatible release found")
 }
-
-func TestOrbitalSourceUpdateUsesRepository(t *testing.T) {
-	svc := &UpdateService{buildType: "source"}
-	require.ErrorContains(t, svc.PerformUpdate(context.Background()), "rebuilding")
-	require.ErrorContains(t, svc.Rollback(), "rebuilding")
-	require.ErrorContains(t, svc.RollbackToVersion(context.Background(), "0.2.30"), "rebuilding")
-}

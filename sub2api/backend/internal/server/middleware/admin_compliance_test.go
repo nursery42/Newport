@@ -80,36 +80,3 @@ func TestAdminComplianceGuardBypassesComplianceEndpoint(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code)
 	require.Equal(t, "ok", w.Body.String())
 }
-
-func TestOrbitalAdminPreview(t *testing.T) {
-	svc := service.NewSettingService(&complianceGuardRepoStub{}, &config.Config{})
-	router := gin.New()
-	router.Use(func(c *gin.Context) {
-		if c.GetHeader("X-Test-Admin") == "yes" {
-			c.Set(string(ContextKeyUser), AuthSubject{UserID: 1})
-		}
-	})
-	router.Use(AdminComplianceGuard(svc))
-	for _, tc := range []struct {
-		method, path string
-		want         int
-	}{
-		{"GET", "/api/v1/admin/dashboard/snapshot-v2", 200},
-		{"GET", "/api/v1/admin/groups", 200},
-		{"POST", "/api/v1/admin/groups", 423},
-		{"GET", "/api/v1/admin/accounts/data", 423},
-		{"GET", "/api/v1/admin/settings", 423},
-		{"GET", "/api/v1/admin/payment/config", 423},
-		{"PUT", "/api/v1/admin/settings", 423},
-	} {
-		router.Handle(tc.method, tc.path, func(c *gin.Context) { c.Status(http.StatusOK) })
-		req := httptest.NewRequest(tc.method, tc.path, nil)
-		req.Header.Set("X-Test-Admin", "yes")
-		w := httptest.NewRecorder()
-		router.ServeHTTP(w, req)
-		require.Equal(t, tc.want, w.Code, tc.path)
-	}
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1/admin/groups", nil))
-	require.Equal(t, http.StatusUnauthorized, w.Code)
-}

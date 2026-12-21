@@ -2030,13 +2030,7 @@
       </form>
 
       <template #footer>
-        <div class="flex flex-wrap items-center justify-end gap-3 pt-4">
-          <p v-if="!createForm.name.trim()" class="mr-auto text-sm text-amber-700 dark:text-amber-300" role="status">
-            {{ t("admin.groups.nameRequired") }}
-          </p>
-          <button v-if="compliance.required" type="button" class="btn btn-secondary" @click="compliance.dialogOpen = true">
-            {{ t("adminCompliance.review") }}
-          </button>
+        <div class="flex justify-end gap-3 pt-4">
           <button
             @click="closeCreateModal"
             type="button"
@@ -2047,7 +2041,7 @@
           <button
             type="submit"
             form="create-group-form"
-            :disabled="submitting || !createForm.name.trim() || compliance.required"
+            :disabled="submitting"
             class="btn btn-primary"
             data-tour="group-form-submit"
           >
@@ -4201,7 +4195,6 @@
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAppStore } from "@/stores/app";
-import { useAdminComplianceStore } from "@/stores/adminCompliance";
 import { useAuthStore } from "@/stores/auth";
 import { useOnboardingStore } from "@/stores/onboarding";
 import { adminAPI } from "@/api/admin";
@@ -4392,7 +4385,6 @@ const groupPricingToAPI = (
 
 const { t } = useI18n();
 const appStore = useAppStore();
-const compliance = useAdminComplianceStore();
 const authStore = useAuthStore();
 const onboardingStore = useOnboardingStore();
 

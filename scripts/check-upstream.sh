@@ -31,6 +31,7 @@ if result=$(git merge-tree --write-tree --name-only -Xsubtree=sub2api HEAD "$rev
     exit 2
   fi
   git diff --shortstat HEAD "$tree" -- sub2api/
+  python3 scripts/check-overrides.py --ref "$revision"
   echo '预览未发现合并冲突。未修改工作区，仍需构建和测试。'
 else
   rc=$?

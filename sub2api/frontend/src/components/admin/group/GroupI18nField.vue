@@ -1,9 +1,7 @@
 <template>
   <div>
     <div class="mb-1.5 flex items-center justify-between gap-3">
-      <label :for="controlId" class="input-label mb-0">
-        {{ label }}<span v-if="required && !activeLocale" class="text-red-500" aria-hidden="true"> *</span>
-      </label>
+      <label class="input-label mb-0">{{ label }}</label>
       <div ref="menuRef" class="relative">
         <button
           type="button"
@@ -48,7 +46,6 @@
     <textarea
       v-if="multiline"
       v-bind="$attrs"
-      :id="controlId"
       ref="controlRef"
       class="input"
       :value="currentValue"
@@ -59,7 +56,6 @@
     <input
       v-else
       v-bind="$attrs"
-      :id="controlId"
       ref="controlRef"
       type="text"
       class="input"
@@ -72,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
 import { availableLocales } from '@/i18n'
@@ -105,7 +101,6 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 // 输入控件当前编辑的版本：空串为默认内容，其余为界面语言代码
-const controlId = useId()
 const activeLocale = ref('')
 
 const options = computed(() => [

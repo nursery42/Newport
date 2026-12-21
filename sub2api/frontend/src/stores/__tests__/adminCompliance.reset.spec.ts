@@ -65,8 +65,7 @@ describe.each(['fetch', 'accept'] as const)('compliance %s across logout', (acti
     await second
     expect(busy(store)).toBe(false)
     expect(store.status).toEqual(status(true))
-    expect(store.required).toBe(true)
-    expect(store.shouldShow).toBe(false)
+    expect(store.shouldShow).toBe(true)
   })
 })
 
@@ -76,25 +75,9 @@ it('still updates compliance status during a normal fetch and acceptance', async
   const store = useAdminComplianceStore()
   await store.fetchStatus()
   expect(store.initialized).toBe(true)
-  expect(store.required).toBe(true)
-  expect(store.shouldShow).toBe(false)
-  store.dialogOpen = true
   expect(store.shouldShow).toBe(true)
   await store.accept('test')
   expect(api.accept).toHaveBeenCalledWith({ phrase: 'test', language: 'en' })
   expect(store.status).toEqual(status(false))
   expect(store.shouldShow).toBe(false)
-})
-
-it('keeps the notice available without forcing a modal or recording acceptance', () => {
-  const store = useAdminComplianceStore()
-  store.requireAcknowledgement()
-  expect(store.required).toBe(true)
-  expect(store.shouldShow).toBe(false)
-  store.dialogOpen = true
-  expect(store.shouldShow).toBe(true)
-  store.dialogOpen = false
-  expect(store.shouldShow).toBe(false)
-  expect(store.required).toBe(true)
-  expect(api.accept).not.toHaveBeenCalled()
 })

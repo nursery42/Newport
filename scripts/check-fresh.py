@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 project = "orbital-check-" + secrets.token_hex(6)
@@ -78,6 +79,14 @@ def check(port):
     assert signup["user"]["role"] == "user"
     token = signup["access_token"]
     request("/api/v1/admin/groups", expect=403)
+    request("/api/v1/admin/payment/shop/products", expect=403)
+    assert request("/api/v1/payment/shop/products") == []
+    assert request("/api/v1/payment/shop/orders") == []
+    request("/api/v1/payment/shop/orders/1/reveal", {}, expect=404)
+    if "--shop" in sys.argv:
+        subprocess.run(["docker", "run", "--rm", "--network", project + "_default",
+                        "-e", "ORBITAL_TEST_DB_PASSWORD", "orbital-shop-check:dev"],
+                       env=dict(env, ORBITAL_TEST_DB_PASSWORD=env["POSTGRES_PASSWORD"]), check=True)
 
 
 if __name__ == "__main__":

@@ -118,9 +118,7 @@ export default {
 
   adminCompliance: {
     title: '部署与运营合规确认',
-    blockingNotice: '当前可预览仪表盘和分组。保存更改或使用其他管理功能前，请先完成部署与运营合规确认。',
-    review: '查看并确认',
-    later: '稍后处理',
+    blockingNotice: '继续使用控制台前，须完成部署与运营合规确认。',
     riskNotice: '本确认用于以清晰、显著、可留痕的方式提示自部署实例的合规义务与运营风险。',
     version: '协议版本',
     openDocument: '在 GitHub 查看协议文件',
@@ -236,8 +234,6 @@ export default {
     rememberMe: '记住我',
     dontHaveAccount: '还没有账户？',
     alreadyHaveAccount: '已有账户？',
-    registrationLoadFailed: '无法读取注册设置，请检查连接后重试。',
-    reloadRegistration: '重新加载',
     registrationDisabled: '注册功能暂时关闭，请联系管理员。',
     emailLabel: '邮箱',
     emailPlaceholder: '请输入邮箱',

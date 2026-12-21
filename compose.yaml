@@ -5,7 +5,7 @@ services:
     image: orbital-local:dev
     pull_policy: never
     build:
-      context: ./sub2api
+      context: .
       args:
         COMMIT: orbital
     restart: unless-stopped
