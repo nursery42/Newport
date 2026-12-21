@@ -4,7 +4,7 @@
 !sub2api/docs/legal/**
 !sub2api/frontend/**
 !sub2api/backend/**
-!orbital/**
+!newport/**
 **/node_modules
 **/dist
 **/vendor

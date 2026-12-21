@@ -1,18 +1,18 @@
 # https://github.com/Wei-Shaw/sub2api/blob/v0.2.30/deploy/docker-compose.yml
-name: orbital
+name: newport
 services:
   sub2api:
-    image: orbital-local:dev
+    image: newport-local:dev
     pull_policy: never
     build:
       context: .
       args:
-        COMMIT: orbital
+        COMMIT: newport
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     ports:
-      - "127.0.0.1:${ORBITAL_PORT:-8080}:8080"
+      - "127.0.0.1:${NEWPORT_PORT:-${ORBITAL_PORT:-8080}}:8080"
     volumes:
       - sub2api_data:/app/data
     environment:

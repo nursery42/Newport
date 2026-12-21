@@ -40,12 +40,12 @@ RUN --mount=type=cache,id=sub2api-pnpm-store,target=/root/.local/share/pnpm/stor
 # in the image (WORKDIR /app/frontend -> resolves to /app/docs/legal/*.md).
 # Copy only that subtree to keep the build dependency minimal.
 COPY sub2api/frontend/ ./
-COPY orbital/upstream.sha256 /app/
+COPY newport/upstream.sha256 /app/
 RUN cd /app && grep '  frontend/' upstream.sha256 | sha256sum -c -
-COPY orbital/overrides/frontend/ ./
-COPY orbital/frontend/ ./src/orbital/
+COPY newport/overrides/frontend/ ./
+COPY newport/frontend/ ./src/newport/
 COPY sub2api/docs/legal/ /app/docs/legal/
-RUN pnpm exec vitest run src/orbital/ src/views/__tests__/HomeView.compact.spec.ts \
+RUN pnpm exec vitest run src/newport/ src/views/__tests__/HomeView.compact.spec.ts \
     src/views/user/__tests__/PaymentView.spec.ts src/views/user/__tests__/PaymentResultView.spec.ts \
     src/views/user/__tests__/paymentWechatResume.spec.ts src/components/payment/__tests__/paymentFlow.spec.ts \
     src/stores/__tests__/adminCompliance.reset.spec.ts \
@@ -88,10 +88,10 @@ RUN --mount=type=cache,id=sub2api-gomod,target=/go/pkg/mod \
 
 # Copy backend source first
 COPY sub2api/backend/ ./
-COPY orbital/upstream.sha256 /app/
+COPY newport/upstream.sha256 /app/
 RUN cd /app && grep '  backend/' upstream.sha256 | sha256sum -c -
-COPY orbital/overrides/backend/ ./
-COPY orbital/backend/ ./
+COPY newport/overrides/backend/ ./
+COPY newport/backend/ ./
 
 FROM backend-builder AS shop-test-build
 RUN --mount=type=cache,id=sub2api-gomod,target=/go/pkg/mod \
@@ -100,7 +100,7 @@ RUN --mount=type=cache,id=sub2api-gomod,target=/go/pkg/mod \
 
 FROM scratch AS shop-tests
 COPY --from=shop-test-build /shop.test /shop.test
-ENTRYPOINT ["/shop.test", "-test.v", "-test.run", "^TestOrbitalShopFlow$"]
+ENTRYPOINT ["/shop.test", "-test.v", "-test.run", "^TestNewportShopFlow$"]
 
 FROM backend-builder AS application-build
 # Copy frontend dist from previous stage (must be after backend copy to avoid being overwritten)
@@ -121,11 +121,11 @@ RUN --mount=type=cache,id=sub2api-gomod,target=/go/pkg/mod \
     ./cmd/server
 
 # Optional regression checks, separate from the runtime image.
-FROM backend-builder AS orbital-tests
+FROM backend-builder AS newport-tests
 RUN --mount=type=cache,id=sub2api-gomod,target=/go/pkg/mod \
     --mount=type=cache,id=sub2api-gobuild,target=/root/.cache/go-build \
     CGO_ENABLED=0 go test -trimpath -tags unit -count=1 -v \
-    -run 'AdminCompliance|Orbital|UpdateService.*Rollback' ./internal/server/middleware ./internal/service
+    -run 'AdminCompliance|Newport|UpdateService.*Rollback' ./internal/server/middleware ./internal/service
 
 # -----------------------------------------------------------------------------
 # Stage 3: PostgreSQL Client (version-matched with docker-compose)
@@ -138,8 +138,8 @@ FROM ${POSTGRES_IMAGE} AS pg-client
 FROM ${ALPINE_IMAGE}
 
 # Labels
-LABEL org.opencontainers.image.title="Orbital"
-LABEL org.opencontainers.image.description="Orbital, based on Sub2API (LGPL-3.0)"
+LABEL org.opencontainers.image.title="Newport（新港）"
+LABEL org.opencontainers.image.description="Newport, based on Sub2API (LGPL-3.0)"
 
 # Install runtime dependencies
 RUN apk add --no-cache \

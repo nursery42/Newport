@@ -14,7 +14,7 @@ admin=$(openssl rand -hex 16)
 jwt=$(openssl rand -hex 32)
 totp=$(openssl rand -hex 32)
 cat > .env <<END
-ADMIN_EMAIL=admin@orbital.local
+ADMIN_EMAIL=admin@newport.local
 ADMIN_PASSWORD=$admin
 POSTGRES_PASSWORD=$db
 REDIS_PASSWORD=$redis

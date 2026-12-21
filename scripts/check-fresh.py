@@ -9,10 +9,10 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-project = "orbital-check-" + secrets.token_hex(6)
-admin = "preview@orbital.local"
+project = "newport-check-" + secrets.token_hex(6)
+admin = "preview@newport.local"
 password = secrets.token_hex(16)
-env = dict(os.environ, ADMIN_EMAIL=admin, ADMIN_PASSWORD=password, ORBITAL_PORT="0")
+env = dict(os.environ, ADMIN_EMAIL=admin, ADMIN_PASSWORD=password, NEWPORT_PORT="0")
 for key in ("POSTGRES_PASSWORD", "REDIS_PASSWORD", "JWT_SECRET", "TOTP_ENCRYPTION_KEY"):
     env[key] = secrets.token_hex(32)
 
@@ -54,7 +54,7 @@ def check(port):
     for page in ("/", "/register", "/login", "/admin/groups"):
         request(page)
     settings = request("/api/v1/settings/public")
-    assert settings["site_name"] == "Orbital"
+    assert settings["site_name"] == "Newport（新港）"
     request("/api/v1/admin/groups", expect=401)
     token = request("/api/v1/auth/login", {"email": admin, "password": password})["access_token"]
     assert request("/api/v1/admin/compliance")["required"]
@@ -85,8 +85,8 @@ def check(port):
     request("/api/v1/payment/shop/orders/1/reveal", {}, expect=404)
     if "--shop" in sys.argv:
         subprocess.run(["docker", "run", "--rm", "--network", project + "_default",
-                        "-e", "ORBITAL_TEST_DB_PASSWORD", "orbital-shop-check:dev"],
-                       env=dict(env, ORBITAL_TEST_DB_PASSWORD=env["POSTGRES_PASSWORD"]), check=True)
+                        "-e", "NEWPORT_TEST_DB_PASSWORD", "newport-shop-check:dev"],
+                       env=dict(env, NEWPORT_TEST_DB_PASSWORD=env["POSTGRES_PASSWORD"]), check=True)
 
 
 if __name__ == "__main__":

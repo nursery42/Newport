@@ -1,4 +1,4 @@
-"""Check upstream inputs before copying whole-file overrides into an Orbital build."""
+"""Check upstream inputs before copying whole-file overrides into a Newport build."""
 
 import argparse
 import hashlib
@@ -6,9 +6,9 @@ import subprocess
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-overrides = root / "orbital/overrides"
+overrides = root / "newport/overrides"
 upstream = root / "sub2api"
-manifest = root / "orbital/upstream.sha256"
+manifest = root / "newport/upstream.sha256"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--ref", help="compare with an upstream Git revision instead of sub2api/")
 parser.add_argument("--record", action="store_true", help="record local upstream hashes after manual review")
@@ -41,8 +41,8 @@ for path in paths:
         issues.append("上游已移除或改名 " + path)
     else:
         hashes[path] = digest(path)
-for name, target in [("frontend", "frontend/src/orbital/"), ("backend", "backend/")]:
-    folder = root / "orbital" / name
+for name, target in [("frontend", "frontend/src/newport/"), ("backend", "backend/")]:
+    folder = root / "newport" / name
     for p in folder.rglob("*"):
         if p.is_file() and exists(target + p.relative_to(folder).as_posix()):
             issues.append("自有模块与上游路径冲突 " + str(p.relative_to(root)))
