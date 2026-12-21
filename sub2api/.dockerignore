@@ -83,3 +83,7 @@ deploy/redis_data/
 .claude/
 issues/
 CLAUDE.md
+
+backups/
+backend/internal/web/dist/
+backend/config.yaml
