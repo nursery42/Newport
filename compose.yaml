@@ -1,0 +1,85 @@
+# https://github.com/Wei-Shaw/sub2api/blob/v0.2.30/deploy/docker-compose.yml
+name: orbital
+services:
+  sub2api:
+    image: orbital-local:dev
+    pull_policy: never
+    build:
+      context: ./sub2api
+      args:
+        COMMIT: orbital
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${ORBITAL_PORT:-8080}:8080"
+    volumes:
+      - sub2api_data:/app/data
+    environment:
+      AUTO_SETUP: "true"
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8080"
+      SERVER_MODE: release
+      RUN_MODE: standard
+      TZ: Asia/Shanghai
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_USER: sub2api
+      DATABASE_DBNAME: sub2api
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Run sh scripts/init-env.sh}
+      DATABASE_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run sh scripts/init-env.sh}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Run sh scripts/init-env.sh}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run sh scripts/init-env.sh}
+      JWT_SECRET: ${JWT_SECRET:?Run sh scripts/init-env.sh}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?Run sh scripts/init-env.sh}
+      SECURITY_URL_ALLOWLIST_ALLOW_INSECURE_HTTP: "false"
+      SECURITY_URL_ALLOWLIST_ALLOW_PRIVATE_HOSTS: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: sub2api
+      POSTGRES_DB: sub2api
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh scripts/init-env.sh}
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sub2api -d sub2api"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Run sh scripts/init-env.sh}
+      TZ: Asia/Shanghai
+    command: ["sh", "-ec", 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+volumes:
+  sub2api_data:
+  postgres_data:
+  redis_data:
