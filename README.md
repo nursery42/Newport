@@ -27,14 +27,14 @@ docker compose ps
 
 ## 二次开发入口
 
-[用户首页](http://127.0.0.1:8080/home)、[登录页](http://127.0.0.1:8080/login)、[用量查询](http://127.0.0.1:8080/key-usage)和[个人控制台](http://127.0.0.1:8080/dashboard)共用 [Orbital 组件与样式](orbital/frontend/)。设置了自定义首页内容或开启极简首页时，继续使用上游的首页逻辑。接入地址优先读取站点的 `api_base_url`，留空时使用浏览器当前站点地址。
+[用户首页](http://127.0.0.1:8080/home)、[登录页](http://127.0.0.1:8080/login)、[用量查询](http://127.0.0.1:8080/key-usage)和[个人控制台](http://127.0.0.1:8080/dashboard)沿用上游布局。[首页母版](orbital/overrides/frontend/src/views/HomeView.vue)保留终端动画，增加商城入口、[快速接入](orbital/frontend/QuickSetup.vue)和用量查询。设置了自定义首页内容或开启极简首页时，继续使用上游的首页逻辑。接入地址优先读取站点的 `api_base_url`，留空时使用浏览器当前站点地址。
 
 ### 自有代码和上游源码
 
 | 目录 | 修改范围 |
 | --- | --- |
 | [sub2api/](sub2api/) | 原始上游代码，升级时整体同步 |
-| [orbital/frontend/](orbital/frontend/) | 首页、样式、品牌、[账号商城](orbital/frontend/shop/)，构建时放在前端 `src/orbital/` |
+| [orbital/frontend/](orbital/frontend/) | 快速接入、[账号商城](orbital/frontend/shop/)，构建时放在前端 `src/orbital/` |
 | [orbital/backend/](orbital/backend/) | [商品与交付](orbital/backend/internal/shop/shop.go)、接口、支付适配、数据库迁移和测试 |
 | [orbital/overrides/](orbital/overrides/) | 与上游同路径的完整源码文件，含路由、菜单、收银页、订单履约等接入点 |
 

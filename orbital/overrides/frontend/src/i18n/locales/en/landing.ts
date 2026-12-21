@@ -5,6 +5,10 @@ export default {
   },
   // Home Page
   home: {
+    shop: 'Account store',
+    manageShop: 'Manage store',
+    quickSetup: 'Quick setup',
+    usageLookup: 'Check usage',
     viewOnGithub: 'View on GitHub',
     viewDocs: 'View Documentation',
     docs: 'Docs',
@@ -50,12 +54,12 @@ export default {
       subtitle: 'Three simple steps to stress-free AI access'
     },
     features: {
-      unifiedGateway: 'One-Click Access',
-      unifiedGatewayDesc: 'Get a single API key to call all connected AI models. No separate applications needed.',
-      multiAccount: 'Always Reliable',
-      multiAccountDesc: 'Smart routing across multiple upstream accounts with automatic failover. Say goodbye to errors.',
-      balanceQuota: 'Pay What You Use',
-      balanceQuotaDesc: 'Usage-based billing with quota limits. Full visibility into team consumption.'
+      unifiedGateway: 'Quick setup',
+      unifiedGatewayDesc: 'Create a key and enter the base URL in your client.',
+      multiAccount: 'API keys',
+      multiAccountDesc: 'Use separate keys for each project and disable them as needed.',
+      balanceQuota: 'Usage details',
+      balanceQuotaDesc: 'Review requests and costs by date, model or key.'
     },
     // Comparison section
     comparison: {

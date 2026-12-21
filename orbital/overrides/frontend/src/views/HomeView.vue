@@ -216,13 +216,16 @@
             </p>
 
             <!-- CTA Button -->
-            <div>
+            <div class="flex flex-wrap justify-center gap-3 lg:justify-start">
               <router-link
                 :to="isAuthenticated ? dashboardPath : '/login'"
                 class="btn btn-primary px-8 py-3 text-base shadow-lg shadow-primary-500/30"
               >
                 {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
                 <Icon name="arrowRight" size="md" class="ml-2" :stroke-width="2" />
+              </router-link>
+              <router-link v-if="!appStore.backendModeEnabled" to="/shop" class="btn btn-secondary px-6 py-3 text-base">
+                {{ t('home.shop') }}
               </router-link>
             </div>
           </div>
@@ -265,29 +268,30 @@
           </div>
         </div>
 
+        <QuickSetup v-if="showSetup" @close="showSetup = false" />
         <!-- Feature Tags - Centered -->
-        <div class="mb-12 flex flex-wrap items-center justify-center gap-4 md:gap-6">
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
+        <div class="mb-12 flex flex-wrap items-center justify-center gap-2 sm:gap-4 md:gap-6">
+          <button type="button" @click="showSetup = true"
+            class="inline-flex items-center gap-1 sm:gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-2 py-2.5 sm:px-5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
           >
             <Icon name="swap" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.subscriptionToApi')
+            <span class="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-200">{{
+              t('home.quickSetup')
             }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="shield" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.stickySession')
-            }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
+          </button>
+          <router-link v-if="!appStore.backendModeEnabled" to="/key-usage"
+            class="inline-flex items-center gap-1 sm:gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-2 py-2.5 sm:px-5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
           >
             <Icon name="chart" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
+            <span class="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-200">{{
+              t('home.usageLookup')
+            }}</span>
+          </router-link>
+          <div
+            class="inline-flex items-center gap-1 sm:gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-2 py-2.5 sm:px-5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
+          >
+            <Icon name="dollar" size="sm" class="text-primary-500" />
+            <span class="text-xs sm:text-sm font-medium text-gray-700 dark:text-dark-200">{{
               t('home.tags.realtimeBilling')
             }}</span>
           </div>
@@ -486,7 +490,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore, useAppStore } from '@/stores'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
@@ -495,6 +499,8 @@ import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 
 const { t } = useI18n()
+const QuickSetup = defineAsyncComponent(() => import('@/orbital/QuickSetup.vue'))
+const showSetup = ref(false)
 
 const authStore = useAuthStore()
 const appStore = useAppStore()
@@ -579,7 +585,7 @@ onMounted(() => {
 
 /* Terminal Window */
 .terminal-window {
-  width: 420px;
+  width: min(420px, calc(100vw - 4rem));
   background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
   border-radius: 14px;
   box-shadow:
@@ -640,6 +646,13 @@ onMounted(() => {
   font-family: ui-monospace, 'Fira Code', monospace;
   font-size: 14px;
   line-height: 2;
+}
+
+@media (max-width: 499px) {
+  .terminal-body {
+    padding: 16px;
+    font-size: clamp(11px, 3.15vw, 14px);
+  }
 }
 
 .code-line {

@@ -5,6 +5,10 @@ export default {
   },
   // Home Page
   home: {
+    shop: '账号商城',
+    manageShop: '商城管理',
+    quickSetup: '快速接入',
+    usageLookup: '用量查询',
     viewOnGithub: '在 GitHub 上查看',
     viewDocs: '查看文档',
     docs: '文档',
@@ -51,11 +55,11 @@ export default {
     },
     features: {
       unifiedGateway: '一键接入',
-      unifiedGatewayDesc: '获取一个 API 密钥，即可调用所有已接入的 AI 模型，无需分别申请。',
-      multiAccount: '稳定可靠',
-      multiAccountDesc: '智能调度多个上游账号，自动切换和负载均衡，告别频繁报错。',
-      balanceQuota: '用多少付多少',
-      balanceQuotaDesc: '按实际使用量计费，支持设置配额上限，团队用量一目了然。'
+      unifiedGatewayDesc: '创建密钥，填入接入地址，即可开始调用。',
+      multiAccount: '密钥管理',
+      multiAccountDesc: '为不同项目分配独立密钥，随时启用或停用。',
+      balanceQuota: '用量明细',
+      balanceQuotaDesc: '按日期、模型或密钥查看请求量与费用。'
     },
     // 优势对比
     comparison: {
